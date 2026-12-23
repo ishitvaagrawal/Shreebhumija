@@ -36,10 +36,17 @@ npm run dev
 
 ## Production Build & Hosting
 
-1. Copy `.env.example` to `.env` and configure your SMTP credentials:
+1. Copy `.env.example` to `.env` and fill in your SMTP credentials:
    ```bash
    cp .env.example .env
    ```
+   - `NUXT_SMTP_HOST` — SMTP server hostname (e.g. `smtp.gmail.com`)
+   - `NUXT_SMTP_PORT` — SMTP port (`465` for SSL or `587` for STARTTLS)
+   - `NUXT_SMTP_SECURE` — `true` for port `465`, `false` for port `587`
+   - `NUXT_SMTP_USER` — Authenticated sender email address
+   - `NUXT_SMTP_PASS` — SMTP password or provider App Password
+   - `NUXT_SMTP_FROM` — Sender display name and email (e.g. `"Shreebhumija Website <sender@example.com>"`)
+   - `NUXT_CONTACT_TO_EMAIL` — Destination inbox for B2B quote enquiries
 2. Typecheck and build:
    ```bash
    npm run typecheck
