@@ -77,7 +77,7 @@ export default defineNuxtConfig({
     smtpSecure: process.env.NUXT_SMTP_SECURE === 'true',
     smtpUser: process.env.NUXT_SMTP_USER || '',
     smtpPass: process.env.NUXT_SMTP_PASS || '',
-    smtpFrom: process.env.NUXT_SMTP_FROM || 'noreply@shreebhumijafpo.in',
-    contactToEmail: process.env.NUXT_CONTACT_TO_EMAIL || 'trade@shreebhumijafpo.in',
+    smtpFrom: process.env.NUXT_SMTP_FROM || 'contact@shreebhumija.com',
+    contactToEmail: process.env.NUXT_CONTACT_TO_EMAIL || 'contact@shreebhumija.com',
   },
 })

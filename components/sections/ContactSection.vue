@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send, AlertCircle } from 'lucide-vue-next'
+import { AlertCircle, CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-vue-next'
 import { computed, reactive, ref, watch } from 'vue'
 import BaseButton from '~/components/ui/BaseButton.vue'
 import BaseSection from '~/components/ui/BaseSection.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import { siteContent } from '~/data/siteContent'
+import { contactSchema } from '~/utils/contactSchema'
 
 const props = defineProps<{
   selectedProduct?: string
+  selectedLocation?: string
 }>()
 
 const productOptions = computed(() => [
@@ -15,17 +17,21 @@ const productOptions = computed(() => [
   'Other Organic Crops / Custom Commodity Enquiry',
 ])
 
+const inputClasses =
+  'mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20'
+
 const form = reactive({
   fullName: '',
   companyName: '',
   email: '',
   phone: '',
   productInterest: productOptions.value[0],
-  quantity: '',
-  deliveryLocation: '',
+  location: '',
   message: '',
   website: '', // honeypot anti-spam field
 })
+
+const fieldErrors = reactive<Record<string, string>>({})
 
 watch(
   () => props.selectedProduct,
@@ -36,32 +42,61 @@ watch(
   }
 )
 
+watch(
+  () => props.selectedLocation,
+  (newLocation) => {
+    if (newLocation) {
+      form.location = newLocation
+    }
+  }
+)
+
 const isSubmitting = ref(false)
 const submitStatus = ref<'idle' | 'success' | 'error'>('idle')
 const statusMessage = ref('')
 
+function clearErrors() {
+  for (const key of Object.keys(fieldErrors)) {
+    delete fieldErrors[key]
+  }
+}
+
 async function handleSubmit() {
   submitStatus.value = 'idle'
   statusMessage.value = ''
+  clearErrors()
+
+  const parsed = contactSchema.safeParse(form)
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0] || '')
+      if (key && !fieldErrors[key]) {
+        fieldErrors[key] = issue.message
+      }
+    }
+    submitStatus.value = 'error'
+    statusMessage.value = 'Please check the highlighted fields before submitting.'
+    return
+  }
+
   isSubmitting.value = true
 
   try {
     const response = await $fetch<{ ok: boolean; message: string }>('/api/contact', {
       method: 'POST',
-      body: { ...form },
+      body: parsed.data,
     })
 
     submitStatus.value = 'success'
     statusMessage.value =
       response.message ||
-      'Thank you! Your B2B quote request has been sent to our procurement desk.'
+      'Thank you! Your B2B quote request has been sent to our trade desk.'
 
     form.fullName = ''
     form.companyName = ''
     form.email = ''
     form.phone = ''
-    form.quantity = ''
-    form.deliveryLocation = ''
+    form.location = ''
     form.message = ''
   } catch (err: any) {
     submitStatus.value = 'error'
@@ -78,7 +113,7 @@ async function handleSubmit() {
 <template>
   <BaseSection id="contact" tone="surface">
     <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
-      <!-- Left Info & FPO Contact Card -->
+      <!-- Left Info & Trade Contact Card -->
       <div class="lg:col-span-5">
         <SectionHeading
           :eyebrow="siteContent.contact.eyebrow"
@@ -132,14 +167,6 @@ async function handleSubmit() {
                 </dd>
               </div>
             </div>
-
-            <div class="flex items-start gap-3">
-              <Clock class="mt-0.5 h-4 w-4 shrink-0 text-forest-green" />
-              <div>
-                <dt class="font-semibold text-ink">Business Hours</dt>
-                <dd class="mt-0.5 text-ink-muted">{{ siteContent.company.hours }}</dd>
-              </div>
-            </div>
           </dl>
         </div>
       </div>
@@ -147,6 +174,7 @@ async function handleSubmit() {
       <!-- Right B2B Quote Form -->
       <div class="lg:col-span-7">
         <form
+          novalidate
           class="rounded-2xl border border-outline-variant bg-surface-card p-6 shadow-warm-sm sm:p-8"
           @submit.prevent="handleSubmit"
         >
@@ -168,12 +196,15 @@ async function handleSubmit() {
               </label>
               <input
                 id="fullName"
-                v-model.trim="form.fullName"
+                v-model="form.fullName"
                 type="text"
-                required
                 placeholder="e.g., Rajesh Kulkarni"
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                :class="inputClasses"
+                @input="delete fieldErrors.fullName"
               />
+              <p v-if="fieldErrors.fullName" class="mt-1 text-xs text-turban-crimson">
+                {{ fieldErrors.fullName }}
+              </p>
             </div>
 
             <div>
@@ -182,26 +213,32 @@ async function handleSubmit() {
               </label>
               <input
                 id="companyName"
-                v-model.trim="form.companyName"
+                v-model="form.companyName"
                 type="text"
-                required
                 placeholder="e.g., Sahyadri Wholefoods Pvt. Ltd."
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                :class="inputClasses"
+                @input="delete fieldErrors.companyName"
               />
+              <p v-if="fieldErrors.companyName" class="mt-1 text-xs text-turban-crimson">
+                {{ fieldErrors.companyName }}
+              </p>
             </div>
 
             <div>
               <label for="email" class="block text-xs font-semibold text-ink">
-                Business Email <span class="text-turban-crimson">*</span>
+                Email <span class="text-turban-crimson">*</span>
               </label>
               <input
                 id="email"
-                v-model.trim="form.email"
+                v-model="form.email"
                 type="email"
-                required
-                placeholder="procurement@company.in"
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                placeholder="you@example.com"
+                :class="inputClasses"
+                @input="delete fieldErrors.email"
               />
+              <p v-if="fieldErrors.email" class="mt-1 text-xs text-turban-crimson">
+                {{ fieldErrors.email }}
+              </p>
             </div>
 
             <div>
@@ -210,22 +247,25 @@ async function handleSubmit() {
               </label>
               <input
                 id="phone"
-                v-model.trim="form.phone"
+                v-model="form.phone"
                 type="tel"
-                required
                 placeholder="+91 98XXX XXXXX"
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                :class="inputClasses"
+                @input="delete fieldErrors.phone"
               />
+              <p v-if="fieldErrors.phone" class="mt-1 text-xs text-turban-crimson">
+                {{ fieldErrors.phone }}
+              </p>
             </div>
 
-            <div class="sm:col-span-2">
+            <div>
               <label for="productInterest" class="block text-xs font-semibold text-ink">
                 Product of Interest
               </label>
               <select
                 id="productInterest"
                 v-model="form.productInterest"
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                :class="inputClasses"
               >
                 <option v-for="option in productOptions" :key="option" :value="option">
                   {{ option }}
@@ -234,43 +274,37 @@ async function handleSubmit() {
             </div>
 
             <div>
-              <label for="quantity" class="block text-xs font-semibold text-ink">
-                Estimated Quantity <span class="text-turban-crimson">*</span>
+              <label for="location" class="block text-xs font-semibold text-ink">
+                Location <span class="font-normal text-ink-muted">(Optional)</span>
               </label>
               <input
-                id="quantity"
-                v-model.trim="form.quantity"
+                id="location"
+                v-model="form.location"
                 type="text"
-                required
-                placeholder="e.g., 5 Metric Tons / 20 Bales"
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                placeholder="e.g., Indore, Tanzania, or Global"
+                :class="inputClasses"
+                @input="delete fieldErrors.location"
               />
-            </div>
-
-            <div>
-              <label for="deliveryLocation" class="block text-xs font-semibold text-ink">
-                Delivery Location
-              </label>
-              <input
-                id="deliveryLocation"
-                v-model.trim="form.deliveryLocation"
-                type="text"
-                placeholder="e.g., Pune / JNPT Port / Delhi NCR"
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
-              />
+              <p v-if="fieldErrors.location" class="mt-1 text-xs text-turban-crimson">
+                {{ fieldErrors.location }}
+              </p>
             </div>
 
             <div class="sm:col-span-2">
               <label for="message" class="block text-xs font-semibold text-ink">
-                Additional Specifications / Packaging Notes
+                Additional Specifications / Notes
               </label>
               <textarea
                 id="message"
-                v-model.trim="form.message"
+                v-model="form.message"
                 rows="3"
-                placeholder="Share preferred packaging, inspection needs, or delivery schedule..."
-                class="mt-1.5 w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 focus:border-forest-green focus:outline-none focus:ring-2 focus:ring-forest-green/20"
+                placeholder="Share preferred packaging, inspection needs, or enquiry details..."
+                :class="inputClasses"
+                @input="delete fieldErrors.message"
               />
+              <p v-if="fieldErrors.message" class="mt-1 text-xs text-turban-crimson">
+                {{ fieldErrors.message }}
+              </p>
             </div>
           </div>
 

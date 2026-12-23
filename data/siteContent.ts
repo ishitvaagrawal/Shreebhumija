@@ -37,7 +37,7 @@ export interface OrganicProduct {
 }
 
 export interface TradeLocation {
-  id: 'india' | 'tanzania' | 'east-africa' | 'west-africa'
+  id: 'india' | 'tanzania' | 'uganda' | 'east-africa' | 'west-africa'
   name: string
   status: 'Active' | 'Expanding'
   role: string
@@ -52,10 +52,9 @@ export const siteContent = {
     shortName: 'Shreebhumija',
     tagline: 'Direct Organic B2B Supply',
     logoUrl: '/images/logo.png',
-    address: 'Plot 14, Krishi Upaj Mandi Road, Wardha District, Maharashtra 442001, India',
-    email: 'trade@shreebhumijafpo.in',
-    phone: '+91 98230 41580',
-    hours: 'Mon – Sat, 9:00 AM – 6:30 PM IST',
+    address: 'A.B Road Above Punjab National Bank, Dhamnod (M.P), 454552',
+    email: 'contact@shreebhumija.com',
+    phone: '+91 99219 09981',
     registrationNote: 'Direct Farm-to-Marketplace Organic B2B Supply',
   },
 
@@ -240,18 +239,19 @@ export const siteContent = {
   },
 
   presence: {
-    eyebrow: 'Global Trade Footprint',
-    title: 'Available Across India & East Africa, Expanding to West Africa',
+    eyebrow: 'Global Farming & Worldwide Supply',
+    title: 'Headquartered in India, Farming Across Regions, Selling Worldwide',
     subtitle:
-      'From our farm-gate aggregation hubs in India to established trade corridors in Tanzania and East Africa, we are scaling direct organic B2B supply into West Africa.',
+      'With our Head Office in India and active organic farming across India, Tanzania, Uganda, and East Africa (expanding to West Africa), our produce is sold across the world with no restriction on buying country.',
+    worldwideNote: 'Sold Worldwide — Open to B2B Buyers in Every Country',
     locations: [
       {
         id: 'india',
         name: 'India',
         status: 'Active',
-        role: 'Origin & Aggregation Hub',
+        role: 'Head Office & Farming Hub',
         description:
-          'Primary FPO farmer collectives, grading facilities, and export-ready warehousing.',
+          'Head Office, primary organic farming clusters, grading facilities, and global export dispatch.',
         x: 565,
         y: 138,
       },
@@ -259,29 +259,39 @@ export const siteContent = {
         id: 'tanzania',
         name: 'Tanzania',
         status: 'Active',
-        role: 'Active Trade Market',
+        role: 'Active Farming & Supply Hub',
         description:
-          'Direct B2B commodity supply and regional wholesale distribution partnerships.',
-        x: 342,
-        y: 256,
+          'On-farm organic cultivation and direct aggregation serving regional and worldwide buyers.',
+        x: 344,
+        y: 262,
+      },
+      {
+        id: 'uganda',
+        name: 'Uganda',
+        status: 'Active',
+        role: 'Active Farming & Supply Hub',
+        description:
+          'Active organic farming operations and direct farm-to-marketplace supply for global buyers.',
+        x: 318,
+        y: 214,
       },
       {
         id: 'east-africa',
         name: 'East Africa',
         status: 'Active',
-        role: 'Regional Distribution',
+        role: 'Active Farming & Supply Hub',
         description:
-          'Established cross-border supply chains for organic pulses, grains, and agri-commodities.',
-        x: 356,
-        y: 205,
+          'Integrated East African farming collectives exporting organic commodities worldwide.',
+        x: 372,
+        y: 196,
       },
       {
         id: 'west-africa',
         name: 'West Africa',
         status: 'Expanding',
-        role: 'Expanding Corridor',
+        role: 'Expanding Farming Corridor',
         description:
-          'Actively onboarding new commercial buyers, port-linked distributors, and bulk partners.',
+          'Expanding on-farm cultivation partnerships and bulk organic sourcing for global markets.',
         x: 158,
         y: 188,
       },
@@ -292,6 +302,6 @@ export const siteContent = {
     eyebrow: 'Bulk Procurement Desk',
     title: 'Request a Commercial B2B Quote',
     subtitle:
-      'Share your target commodity, volume, and delivery destination. Our FPO trade desk responds with current harvest availability and proforma pricing within 24 business hours.',
+      'Share your target commodity, volume, and delivery destination. Our trade desk will assist you with current harvest availability and get back to you at the earliest.',
   },
 }

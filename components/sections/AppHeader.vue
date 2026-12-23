@@ -11,10 +11,10 @@ const mobileMenuOpen = ref(false)
   <header
     class="sticky top-0 z-50 border-b border-outline-variant/70 bg-surface/95 backdrop-blur-md"
   >
-    <div class="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-      <a href="#about" class="flex min-w-0 items-center gap-3 focus:outline-none">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-20 sm:gap-4 sm:px-6 lg:px-8">
+      <a href="#about" class="flex min-w-0 items-center gap-2.5 sm:gap-3 focus:outline-none">
         <div
-          class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-outline-variant/80 bg-white p-1 shadow-sm"
+          class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-outline-variant/80 bg-white p-1 shadow-sm sm:h-12 sm:w-12"
         >
           <img
             :src="siteContent.company.logoUrl"

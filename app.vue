@@ -10,22 +10,30 @@ import ValueChainSection from '~/components/sections/ValueChainSection.vue'
 import WhyChooseSection from '~/components/sections/WhyChooseSection.vue'
 
 const selectedProduct = ref<string>('')
+const selectedLocation = ref<string>('')
 
 function handleEnquireProduct(productLabel: string) {
   selectedProduct.value = productLabel
 }
+
+function handleEnquireRegion(regionName: string) {
+  selectedLocation.value = regionName
+}
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-surface text-ink">
+  <div class="flex min-h-screen flex-col overflow-x-hidden bg-surface text-ink">
     <AppHeader />
     <main class="flex-1">
       <HeroSection />
       <ValueChainSection />
       <WhyChooseSection />
       <ProductsSection @enquire-product="handleEnquireProduct" />
-      <PresenceSection />
-      <ContactSection :selected-product="selectedProduct" />
+      <PresenceSection @enquire-region="handleEnquireRegion" />
+      <ContactSection
+        :selected-product="selectedProduct"
+        :selected-location="selectedLocation"
+      />
     </main>
     <AppFooter />
   </div>

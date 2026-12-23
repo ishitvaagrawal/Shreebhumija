@@ -67,6 +67,34 @@
   transform: translateY(10px) scale(0.98);
 }
 
+/* Interactive map animations */
+@keyframes trade-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes pin-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.1;
+  }
+}
+
+.trade-route-flow {
+  animation: trade-flow 1.4s linear infinite;
+}
+
+.map-pin-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pin-pulse 2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -81,5 +109,10 @@
   .tilt-3d-surface {
     transform: none !important;
     transition: none;
+  }
+
+  .trade-route-flow,
+  .map-pin-pulse {
+    animation: none;
   }
 }

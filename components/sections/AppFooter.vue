@@ -14,7 +14,7 @@ const currentYear = new Date().getFullYear()
           {{ siteContent.company.name.toUpperCase() }}
         </p>
         <p class="mt-1 text-xs text-white/75">
-          {{ siteContent.company.registrationNote }} • © {{ currentYear }}
+          {{ siteContent.company.registrationNote }} • © {{ currentYear }} {{ siteContent.company.name }}. All rights reserved.
         </p>
       </div>
 

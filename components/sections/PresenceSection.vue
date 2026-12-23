@@ -1,17 +1,165 @@
 <script setup lang="ts">
-import { Compass, Globe2, MapPin } from 'lucide-vue-next'
+import { ArrowRight, Compass, Globe2, MapPin } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import BaseSection from '~/components/ui/BaseSection.vue'
 import SectionHeading from '~/components/ui/SectionHeading.vue'
 import { siteContent, type TradeLocation } from '~/data/siteContent'
 
+const emit = defineEmits<{
+  enquireRegion: [regionName: string]
+}>()
+
+const MAP_WIDTH = 680
+const MAP_HEIGHT = 380
+const MIN_ZOOM_WIDTH = 260
+
+interface TradeRoute {
+  id: string
+  d: string
+  stroke: string
+  dashArray: string
+  activeIds: TradeLocation['id'][]
+  baseWidth: number
+  baseOpacity: number
+}
+
+const tradeRoutes: TradeRoute[] = [
+  {
+    id: 'india-east-africa',
+    d: 'M 565 138 Q 465 92 372 196',
+    stroke: '#1A4D2E',
+    dashArray: '7 5',
+    activeIds: ['india', 'east-africa', 'uganda'],
+    baseWidth: 1.6,
+    baseOpacity: 0.35,
+  },
+  {
+    id: 'india-tanzania',
+    d: 'M 565 138 Q 468 232 344 262',
+    stroke: '#426920',
+    dashArray: '7 5',
+    activeIds: ['india', 'tanzania'],
+    baseWidth: 1.6,
+    baseOpacity: 0.35,
+  },
+  {
+    id: 'uganda-west-africa',
+    d: 'M 318 214 Q 240 165 158 188',
+    stroke: '#9B2226',
+    dashArray: '5 4',
+    activeIds: ['west-africa', 'uganda'],
+    baseWidth: 1.8,
+    baseOpacity: 0.45,
+  },
+]
+
 const activeId = ref<TradeLocation['id']>('india')
+const vbX = ref(0)
+const vbY = ref(0)
+const vbW = ref(MAP_WIDTH)
+const vbH = ref(MAP_HEIGHT)
+const isDragging = ref(false)
+const dragStart = ref({ clientX: 0, clientY: 0, vbX: 0, vbY: 0 })
 
 const activeLocation = computed(
   () =>
     siteContent.presence.locations.find((loc) => loc.id === activeId.value) ??
     siteContent.presence.locations[0]
 )
+
+const isZoomed = computed(() => vbW.value < MAP_WIDTH - 1)
+
+const svgViewBox = computed(
+  () =>
+    `${Math.round(vbX.value)} ${Math.round(vbY.value)} ${Math.round(vbW.value)} ${Math.round(vbH.value)}`
+)
+
+function clampViewBox(x: number, y: number, w: number) {
+  const clampedW = Math.max(MIN_ZOOM_WIDTH, Math.min(MAP_WIDTH, w))
+  const clampedH = clampedW * (MAP_HEIGHT / MAP_WIDTH)
+  return {
+    x: Math.max(0, Math.min(MAP_WIDTH - clampedW, x)),
+    y: Math.max(0, Math.min(MAP_HEIGHT - clampedH, y)),
+    w: clampedW,
+    h: clampedH,
+  }
+}
+
+function setViewBox(next: { x: number; y: number; w: number; h: number }) {
+  vbX.value = next.x
+  vbY.value = next.y
+  vbW.value = next.w
+  vbH.value = next.h
+}
+
+function startPan(clientX: number, clientY: number) {
+  if (!isZoomed.value) return
+  isDragging.value = true
+  dragStart.value = { clientX, clientY, vbX: vbX.value, vbY: vbY.value }
+}
+
+function panBy(clientX: number, clientY: number, svg: SVGSVGElement | null) {
+  if (!isDragging.value || !svg) return
+  const rect = svg.getBoundingClientRect()
+  const dx = ((clientX - dragStart.value.clientX) / rect.width) * vbW.value
+  const dy = ((clientY - dragStart.value.clientY) / rect.height) * vbH.value
+  setViewBox(clampViewBox(dragStart.value.vbX - dx, dragStart.value.vbY - dy, vbW.value))
+}
+
+function handleWheel(event: WheelEvent) {
+  const svg = event.currentTarget as SVGSVGElement | null
+  if (!svg) return
+  const rect = svg.getBoundingClientRect()
+  const relX = (event.clientX - rect.left) / rect.width
+  const relY = (event.clientY - rect.top) / rect.height
+
+  const factor = event.deltaY > 0 ? 1.14 : 0.88
+  const nextW = vbW.value * factor
+  const nextH = nextW * (MAP_HEIGHT / MAP_WIDTH)
+  const focusX = vbX.value + relX * vbW.value
+  const focusY = vbY.value + relY * vbH.value
+
+  setViewBox(clampViewBox(focusX - relX * nextW, focusY - relY * nextH, nextW))
+}
+
+function handleMouseMove(event: MouseEvent) {
+  panBy(event.clientX, event.clientY, event.currentTarget as SVGSVGElement | null)
+}
+
+function handleTouchStart(event: TouchEvent) {
+  if (event.touches.length === 1) {
+    startPan(event.touches[0].clientX, event.touches[0].clientY)
+  }
+}
+
+function handleTouchMove(event: TouchEvent) {
+  if (event.touches.length === 1) {
+    panBy(
+      event.touches[0].clientX,
+      event.touches[0].clientY,
+      event.currentTarget as SVGSVGElement | null
+    )
+  }
+}
+
+function stopDragging() {
+  isDragging.value = false
+}
+
+function resetViewBox() {
+  setViewBox({ x: 0, y: 0, w: MAP_WIDTH, h: MAP_HEIGHT })
+}
+
+function selectRegion(id: TradeLocation['id']) {
+  activeId.value = id
+}
+
+function handleEnquireRegion() {
+  emit('enquireRegion', activeLocation.value.name)
+  if (typeof document !== 'undefined') {
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+  }
+}
 </script>
 
 <template>
@@ -28,11 +176,12 @@ const activeLocation = computed(
       <div
         class="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-outline-variant bg-harvest-cream/70 p-4 shadow-warm-sm sm:p-6 lg:col-span-7"
       >
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
           <span class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-forest-green">
             <Globe2 class="h-4 w-4" />
             Interactive Trade Corridor Map
           </span>
+
           <div class="flex items-center gap-4 text-[11px] font-semibold">
             <span class="inline-flex items-center gap-1.5 text-forest-green">
               <span class="h-2.5 w-2.5 rounded-full bg-forest-green" />
@@ -47,10 +196,23 @@ const activeLocation = computed(
 
         <div class="relative overflow-hidden rounded-xl border border-outline-variant/70 bg-surface p-2">
           <svg
-            viewBox="0 0 680 380"
-            class="h-auto w-full select-none"
+            :viewBox="svgViewBox"
+            :style="{ touchAction: isZoomed ? 'none' : 'pan-y' }"
+            :class="[
+              'h-auto w-full select-none',
+              isZoomed ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in',
+            ]"
             role="img"
-            aria-label="Interactive map showing Shreebhumija operations in India, Tanzania, East Africa, and expanding to West Africa"
+            aria-label="Interactive map showing Shreebhumija operations in India, Tanzania, Uganda, East Africa, and expanding to West Africa"
+            @wheel.prevent="handleWheel"
+            @mousedown="startPan($event.clientX, $event.clientY)"
+            @mousemove="handleMouseMove"
+            @mouseup="stopDragging"
+            @mouseleave="stopDragging"
+            @touchstart="handleTouchStart"
+            @touchmove.prevent="handleTouchMove"
+            @touchend="stopDragging"
+            @dblclick="resetViewBox"
           >
             <defs>
               <pattern id="map-grid" width="34" height="34" patternUnits="userSpaceOnUse">
@@ -79,22 +241,28 @@ const activeLocation = computed(
             <!-- East Africa Highlight Region -->
             <path
               d="M 326 164 L 368 164 L 390 182 L 366 226 L 352 270 L 324 268 L 318 220 Z"
-              :fill="activeId === 'east-africa' || activeId === 'tanzania' ? '#BFEE95' : '#DDE5DB'"
-              fill-opacity="0.7"
+              :fill="
+                activeId === 'east-africa' || activeId === 'tanzania' || activeId === 'uganda'
+                  ? '#BFEE95'
+                  : '#DDE5DB'
+              "
+              fill-opacity="0.75"
               stroke="#426920"
-              stroke-width="1"
-              class="transition-colors duration-200"
+              stroke-width="1.2"
+              class="cursor-pointer transition-colors duration-200"
+              @click="selectRegion('east-africa')"
             />
 
             <!-- West Africa Highlight Region -->
             <path
               d="M 116 154 L 185 148 L 212 184 L 198 220 L 146 216 L 114 192 Z"
               :fill="activeId === 'west-africa' ? '#FFDAD6' : '#E7E9E4'"
-              fill-opacity="0.75"
+              fill-opacity="0.8"
               stroke="#9B2226"
-              stroke-width="1"
+              stroke-width="1.2"
               stroke-dasharray="4 3"
-              class="transition-colors duration-200"
+              class="cursor-pointer transition-colors duration-200"
+              @click="selectRegion('west-africa')"
             />
 
             <!-- Stylized Indian Subcontinent Silhouette -->
@@ -104,32 +272,21 @@ const activeLocation = computed(
               stroke="#426920"
               stroke-width="1.5"
               stroke-linejoin="round"
-              class="transition-colors duration-200"
+              class="cursor-pointer transition-colors duration-200"
+              @click="selectRegion('india')"
             />
 
-            <!-- Active Trade Corridor: India <-> East Africa / Tanzania -->
+            <!-- Animated Trade Corridors -->
             <path
-              d="M 565 138 Q 465 92 356 205"
+              v-for="route in tradeRoutes"
+              :key="route.id"
+              :d="route.d"
               fill="none"
-              stroke="#1A4D2E"
-              stroke-width="2.2"
-              stroke-dasharray="6 5"
-            />
-            <path
-              d="M 565 138 Q 468 232 342 256"
-              fill="none"
-              stroke="#426920"
-              stroke-width="1.8"
-              stroke-dasharray="5 5"
-            />
-
-            <!-- Expanding Trade Corridor: East Africa -> West Africa -->
-            <path
-              d="M 356 205 Q 258 148 158 188"
-              fill="none"
-              stroke="#9B2226"
-              stroke-width="2"
-              stroke-dasharray="4 4"
+              :stroke="route.stroke"
+              :stroke-width="route.activeIds.includes(activeId) ? 3 : route.baseWidth"
+              :stroke-opacity="route.activeIds.includes(activeId) ? 0.95 : route.baseOpacity"
+              :stroke-dasharray="route.dashArray"
+              class="trade-route-flow transition-all duration-200"
             />
 
             <!-- Interactive Location Pins -->
@@ -137,19 +294,17 @@ const activeLocation = computed(
               v-for="loc in siteContent.presence.locations"
               :key="loc.id"
               class="cursor-pointer"
-              @click="activeId = loc.id"
-              @mouseenter="activeId = loc.id"
+              @click.stop="selectRegion(loc.id)"
+              @mouseenter="selectRegion(loc.id)"
             >
-              <!-- Outer pulse ring -->
               <circle
                 :cx="loc.x"
                 :cy="loc.y"
-                :r="activeId === loc.id ? 18 : 12"
+                :r="activeId === loc.id ? 19 : 11"
                 :fill="loc.status === 'Expanding' ? '#9B2226' : '#1A4D2E'"
-                :fill-opacity="activeId === loc.id ? 0.22 : 0.1"
-                class="transition-all duration-200"
+                :fill-opacity="activeId === loc.id ? 0.25 : 0.1"
+                :class="activeId === loc.id ? 'map-pin-pulse' : 'transition-all duration-200'"
               />
-              <!-- Core dot -->
               <circle
                 :cx="loc.x"
                 :cy="loc.y"
@@ -159,7 +314,6 @@ const activeLocation = computed(
                 stroke-width="2.5"
                 class="transition-all duration-200"
               />
-              <!-- Label Pill -->
               <g :transform="`translate(${loc.x}, ${loc.y - 16})`">
                 <rect
                   x="-44"
@@ -167,7 +321,13 @@ const activeLocation = computed(
                   width="88"
                   height="20"
                   rx="10"
-                  :fill="activeId === loc.id ? '#1A4D2E' : '#FFFFFF'"
+                  :fill="
+                    activeId === loc.id
+                      ? loc.status === 'Expanding'
+                        ? '#9B2226'
+                        : '#1A4D2E'
+                      : '#FFFFFF'
+                  "
                   :stroke="loc.status === 'Expanding' ? '#9B2226' : '#C1C9BF'"
                   stroke-width="1"
                 />
@@ -187,9 +347,10 @@ const activeLocation = computed(
           </svg>
         </div>
 
-        <p class="mt-3 text-xs text-ink-muted">
-          Click or hover any region pin on the map (or select a card) to view corridor details.
-        </p>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+          <span class="font-semibold text-forest-green">{{ siteContent.presence.worldwideNote }}</span>
+          <span>Scroll to zoom • Drag to pan • Double-click to reset</span>
+        </div>
       </div>
 
       <!-- Right Region Cards & Active Spotlight -->
@@ -205,7 +366,7 @@ const activeLocation = computed(
                 ? 'border-forest-green bg-harvest-cream shadow-warm-sm'
                 : 'border-outline-variant/80 bg-surface-card hover:border-forest-green/40 hover:bg-harvest-cream/40',
             ]"
-            @click="activeId = loc.id"
+            @click="selectRegion(loc.id)"
           >
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -240,13 +401,25 @@ const activeLocation = computed(
           </button>
         </div>
 
-        <div class="rounded-xl border border-forest-green/20 bg-forest-green p-4 text-white">
-          <p class="font-mono text-[11px] uppercase tracking-wider text-field-tint">
-            Selected Corridor: {{ activeLocation.name }}
-          </p>
-          <p class="mt-1 text-xs leading-relaxed text-white/90">
-            {{ activeLocation.description }}
-          </p>
+        <div
+          class="flex flex-col gap-3 rounded-xl border border-forest-green/20 bg-forest-green p-4 text-white sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p class="font-mono text-[11px] uppercase tracking-wider text-field-tint">
+              Selected Corridor: {{ activeLocation.name }}
+            </p>
+            <p class="mt-1 text-xs leading-relaxed text-white/90">
+              {{ activeLocation.description }}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-white px-3.5 py-2.5 text-xs font-semibold text-forest-green transition-colors hover:bg-harvest-cream sm:w-auto sm:py-2"
+            @click="handleEnquireRegion"
+          >
+            Enquire for {{ activeLocation.name }}
+            <ArrowRight class="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
     </div>

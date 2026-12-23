@@ -39,21 +39,21 @@ const { tiltStyle, handleMouseMove, handleMouseLeave } = useTilt3D(2.8)
           </div>
 
           <h1
-            class="mt-6 font-serif text-4xl font-bold leading-[1.12] tracking-tight text-ink sm:text-5xl"
+            class="mt-6 font-serif text-3xl font-bold leading-[1.14] tracking-tight text-ink sm:text-4xl lg:text-5xl"
           >
             {{ siteContent.hero.headline }}
           </h1>
 
-          <p class="mt-5 max-w-xl text-base leading-relaxed text-ink-muted sm:text-lg">
+          <p class="mt-4 max-w-xl text-base leading-relaxed text-ink-muted sm:mt-5 sm:text-lg">
             {{ siteContent.hero.subheadline }}
           </p>
 
-          <div class="mt-8 flex flex-wrap items-center gap-4">
-            <BaseButton href="#products" size="lg">
+          <div class="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+            <BaseButton href="#products" size="lg" class="w-full sm:w-auto">
               {{ siteContent.hero.primaryCta }}
               <ArrowRight class="h-4 w-4" />
             </BaseButton>
-            <BaseButton href="#contact" variant="outline" size="lg">
+            <BaseButton href="#contact" variant="outline" size="lg" class="w-full sm:w-auto">
               {{ siteContent.hero.secondaryCta }}
             </BaseButton>
           </div>
