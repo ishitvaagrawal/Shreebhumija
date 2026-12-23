@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import AppFooter from '~/components/sections/AppFooter.vue'
 import AppHeader from '~/components/sections/AppHeader.vue'
 import ContactSection from '~/components/sections/ContactSection.vue'
+import FaqSection from '~/components/sections/FaqSection.vue'
 import HeroSection from '~/components/sections/HeroSection.vue'
 import PresenceSection from '~/components/sections/PresenceSection.vue'
 import ProductsSection from '~/components/sections/ProductsSection.vue'
@@ -30,6 +31,7 @@ function handleEnquireRegion(regionName: string) {
       <WhyChooseSection />
       <ProductsSection @enquire-product="handleEnquireProduct" />
       <PresenceSection @enquire-region="handleEnquireRegion" />
+      <FaqSection />
       <ContactSection
         :selected-product="selectedProduct"
         :selected-location="selectedLocation"

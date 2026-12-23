@@ -304,4 +304,33 @@ export const siteContent = {
     subtitle:
       'Share your target commodity, volume, and delivery destination. Our trade desk will assist you with current harvest availability and get back to you at the earliest.',
   },
+
+  faq: {
+    eyebrow: 'Buyer Questions',
+    title: 'Frequently Asked Questions',
+    subtitle:
+      'Key details for wholesalers, textile mills, herbal processors, and global importers sourcing from Shreebhumija.',
+    items: [
+      {
+        question: 'What organic commodities does Shreebhumija supply?',
+        answer:
+          'Shreebhumija specializes in organic cotton, ashwagandha, khas khas (poppy seeds), turmeric (haldi), forest produce, and psyllium (isabgol), as well as additional seasonal organic crops on enquiry.',
+      },
+      {
+        question: 'Where are Shreebhumija farms and offices located?',
+        answer:
+          'Our Head Office is in Dhamnod, Madhya Pradesh, India, with active organic farming and supply hubs across India, Tanzania, Uganda, and East Africa, and expanding operations in West Africa.',
+      },
+      {
+        question: 'Can international buyers outside India and Africa purchase from Shreebhumija?',
+        answer:
+          'Yes. While our farming hubs are in India and Africa, our organic commodities are sold across the world with no restriction on buying country.',
+      },
+      {
+        question: 'How does Shreebhumija support farmers and ensure product quality?',
+        answer:
+          'We work directly with farmers on-farm to guide chemical-free organic cultivation, perform lot-wise cleaning and grading, and connect harvests directly to suitable commercial B2B marketplaces.',
+      },
+    ],
+  },
 }
