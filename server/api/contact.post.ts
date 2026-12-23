@@ -1,6 +1,33 @@
 import nodemailer from 'nodemailer'
 import { contactSchema } from '~/utils/contactSchema'
 
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000 // 10 minutes
+const RATE_LIMIT_MAX = 5
+const rateLimitStore = new Map<string, { count: number; resetAt: number }>()
+
+function checkRateLimit(ip: string): boolean {
+  const now = Date.now()
+  if (rateLimitStore.size > 1000) {
+    for (const [key, entry] of rateLimitStore.entries()) {
+      if (entry.resetAt <= now) rateLimitStore.delete(key)
+    }
+  }
+  const existing = rateLimitStore.get(ip)
+  if (!existing || existing.resetAt <= now) {
+    rateLimitStore.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS })
+    return true
+  }
+  if (existing.count >= RATE_LIMIT_MAX) {
+    return false
+  }
+  existing.count += 1
+  return true
+}
+
+function stripHeaderNewlines(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').trim()
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, '&amp;')
@@ -15,7 +42,20 @@ function buildEmailRow(label: string, value: string): string {
 }
 
 export default defineEventHandler(async (event) => {
-  const rawBody = await readBody<Record<string, unknown>>(event)
+  const clientIp = getRequestIP(event, { xForwardedFor: true }) || 'unknown'
+  if (!checkRateLimit(clientIp)) {
+    throw createError({
+      statusCode: 429,
+      statusMessage: 'Too many requests. Please wait a few minutes before submitting again.',
+    })
+  }
+
+  let rawBody: Record<string, unknown> | null = null
+  try {
+    rawBody = await readBody<Record<string, unknown>>(event)
+  } catch {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid request body.' })
+  }
 
   // Silently accept honeypot bot submissions
   if (typeof rawBody?.website === 'string' && rawBody.website.trim().length > 0) {
@@ -58,7 +98,8 @@ export default defineEventHandler(async (event) => {
     },
   })
 
-  const subject = `[B2B Quote Request] ${productInterest} — ${companyName}`
+  const subject = stripHeaderNewlines(`[B2B Quote Request] ${productInterest} — ${companyName}`)
+  const safeReplyTo = stripHeaderNewlines(email)
 
   const textBody = [
     'New B2B Quote Request — Shreebhumija',
@@ -101,7 +142,7 @@ export default defineEventHandler(async (event) => {
     await transporter.sendMail({
       from: config.smtpFrom,
       to: config.contactToEmail,
-      replyTo: email,
+      replyTo: safeReplyTo,
       subject,
       text: textBody,
       html: htmlBody,
