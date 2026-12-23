@@ -54,17 +54,14 @@ const emit = defineEmits<{
       </div>
 
       <div
-        class="mt-5 flex items-center justify-between gap-3 border-t border-outline-variant/60 pt-4"
+        class="mt-5 flex items-center justify-end border-t border-outline-variant/60 pt-4"
       >
-        <div class="font-mono text-xs font-semibold text-ink">
-          {{ product.packaging }} <span class="text-ink-muted">•</span> {{ product.moq }}
-        </div>
-
         <BaseButton
           size="sm"
-          @click="emit('enquire', `${product.name} (${product.packaging})`)"
+          class="w-full sm:w-auto"
+          @click="emit('enquire', product.name)"
         >
-          Enquire
+          Enquire Now
         </BaseButton>
       </div>
     </div>

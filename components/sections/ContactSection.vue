@@ -11,7 +11,7 @@ const props = defineProps<{
 }>()
 
 const productOptions = computed(() => [
-  ...siteContent.productsSection.products.map((p) => `${p.name} (${p.packaging})`),
+  ...siteContent.productsSection.products.map((p) => p.name),
   'Other Organic Crops / Custom Commodity Enquiry',
 ])
 

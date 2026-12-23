@@ -69,13 +69,13 @@ export const siteContent = {
 
   hero: {
     badges: [
-      { label: 'Organic Cotton Specialist', tone: 'field' as const },
+      { label: '100% Organic', tone: 'field' as const },
       { label: 'Farm-to-Marketplace', tone: 'neutral' as const },
       { label: 'Bulk B2B Export', tone: 'crimson' as const },
     ],
-    headline: 'Dealing in Organic Cotton & Helping Farmers Reach Suitable Marketplaces',
+    headline: 'Helping Farmers Grow On-Farm & Reach Suitable Marketplaces',
     subheadline:
-      'Shreebhumija empowers farmers to grow certified organic crops on-farm and connects them directly to commercial B2B marketplaces—supplying organic cotton, ashwagandha, khas khas, turmeric, forest produce, and psyllium across India, Tanzania, East Africa, and West Africa.',
+      'Shreebhumija empowers farmers to grow certified organic crops on-farm and connects them directly to commercial B2B marketplaces—supplying organic cotton, ashwagandha, turmeric, forest produce, and many more across India, Tanzania, East Africa, and expanding.',
     primaryCta: 'Explore Our Crops',
     secondaryCta: 'Request B2B Quote',
     captionLeft: 'On-farm agronomy support & direct marketplace linkage',
