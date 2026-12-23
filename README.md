@@ -34,25 +34,17 @@ npm install
 npm run dev
 ```
 
-## Production Build & Hosting
+## Production Build & Cloudflare Pages Hosting
 
-1. Copy `.env.example` to `.env` and fill in your SMTP credentials:
+1. Copy `.env.example` to `.env` and fill in your Resend API credentials:
    ```bash
    cp .env.example .env
    ```
-   - `NUXT_SMTP_HOST` — SMTP server hostname (e.g. `smtp.gmail.com`)
-   - `NUXT_SMTP_PORT` — SMTP port (`465` for SSL or `587` for STARTTLS)
-   - `NUXT_SMTP_SECURE` — `true` for port `465`, `false` for port `587`
-   - `NUXT_SMTP_USER` — Authenticated sender email address
-   - `NUXT_SMTP_PASS` — SMTP password or provider App Password
-   - `NUXT_SMTP_FROM` — Sender display name and email (e.g. `"Shreebhumija Website <sender@example.com>"`)
-   - `NUXT_CONTACT_TO_EMAIL` — Destination inbox for B2B quote enquiries
-2. Typecheck and build:
+   - `NUXT_RESEND_API_KEY` — Resend API key from [resend.com](https://resend.com/)
+   - `NUXT_CONTACT_FROM_EMAIL` — Verified sender on your domain (e.g. `noreply@shreebhumija.com`)
+   - `NUXT_CONTACT_TO_EMAIL` — Destination inbox for B2B quote enquiries (e.g. `contact@shreebhumija.com`)
+2. Typecheck and build (outputs to `dist/` via the `cloudflare_pages` Nitro preset):
    ```bash
    npm run typecheck
    npm run build
-   ```
-3. Start the production Nitro server:
-   ```bash
-   node .output/server/index.mjs
    ```

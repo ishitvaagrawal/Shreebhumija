@@ -1,4 +1,3 @@
-import nodemailer from 'nodemailer'
 import { contactSchema } from '~/utils/contactSchema'
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000 // 10 minutes
@@ -80,23 +79,13 @@ export default defineEventHandler(async (event) => {
 
   const config = useRuntimeConfig(event)
 
-  if (!config.smtpHost || !config.smtpUser || !config.smtpPass) {
+  if (!config.resendApiKey || !config.contactFromEmail || !config.contactToEmail) {
     throw createError({
       statusCode: 503,
       statusMessage:
-        'Email delivery is not configured yet on the server. Set NUXT_SMTP_HOST, NUXT_SMTP_USER, and NUXT_SMTP_PASS in your environment variables.',
+        'Email delivery is not configured yet on the server. Set NUXT_RESEND_API_KEY, NUXT_CONTACT_FROM_EMAIL, and NUXT_CONTACT_TO_EMAIL in your environment variables.',
     })
   }
-
-  const transporter = nodemailer.createTransport({
-    host: config.smtpHost,
-    port: Number(config.smtpPort) || 587,
-    secure: Boolean(config.smtpSecure),
-    auth: {
-      user: config.smtpUser,
-      pass: config.smtpPass,
-    },
-  })
 
   const subject = stripHeaderNewlines(`[B2B Quote Request] ${productInterest} — ${companyName}`)
   const safeReplyTo = stripHeaderNewlines(email)
@@ -139,21 +128,38 @@ export default defineEventHandler(async (event) => {
   `
 
   try {
-    await transporter.sendMail({
-      from: config.smtpFrom,
-      to: config.contactToEmail,
-      replyTo: safeReplyTo,
-      subject,
-      text: textBody,
-      html: htmlBody,
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.resendApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: `Shreebhumija Website <${stripHeaderNewlines(config.contactFromEmail)}>`,
+        to: [stripHeaderNewlines(config.contactToEmail)],
+        reply_to: safeReplyTo,
+        subject,
+        text: textBody,
+        html: htmlBody,
+      }),
     })
+
+    if (!res.ok) {
+      const errorText = await res.text()
+      console.error('[api/contact] Resend API error:', res.status, errorText)
+      throw createError({
+        statusCode: 502,
+        statusMessage: 'Failed to send your quote request. Please try again shortly.',
+      })
+    }
 
     return {
       ok: true,
       message:
         'Thank you! Your B2B quote request has been sent to our trade desk. We will get back to you at the earliest.',
     }
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.statusCode) throw error
     console.error('[api/contact] Failed to send email:', error)
     throw createError({
       statusCode: 500,

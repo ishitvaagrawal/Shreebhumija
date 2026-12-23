@@ -146,12 +146,8 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    smtpHost: process.env.NUXT_SMTP_HOST || '',
-    smtpPort: Number(process.env.NUXT_SMTP_PORT || 587),
-    smtpSecure: process.env.NUXT_SMTP_SECURE === 'true',
-    smtpUser: process.env.NUXT_SMTP_USER || '',
-    smtpPass: process.env.NUXT_SMTP_PASS || '',
-    smtpFrom: process.env.NUXT_SMTP_FROM || 'contact@shreebhumija.com',
+    resendApiKey: process.env.NUXT_RESEND_API_KEY || '',
     contactToEmail: process.env.NUXT_CONTACT_TO_EMAIL || 'contact@shreebhumija.com',
+    contactFromEmail: process.env.NUXT_CONTACT_FROM_EMAIL || 'noreply@shreebhumija.com',
   },
 })
