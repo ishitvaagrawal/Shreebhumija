@@ -147,7 +147,9 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     resendApiKey: process.env.NUXT_RESEND_API_KEY || '',
-    contactToEmail: process.env.NUXT_CONTACT_TO_EMAIL || 'contact@shreebhumija.com',
+    contactToEmail:
+      process.env.NUXT_CONTACT_TO_EMAIL ||
+      'contact@shreebhumija.com,shreebhumijafpc@gmail.com',
     contactFromEmail: process.env.NUXT_CONTACT_FROM_EMAIL || 'quotes@notify.shreebhumija.com',
   },
 })

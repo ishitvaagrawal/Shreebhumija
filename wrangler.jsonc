@@ -9,6 +9,6 @@
   },
   "vars": {
     "NUXT_CONTACT_FROM_EMAIL": "quotes@notify.shreebhumija.com",
-    "NUXT_CONTACT_TO_EMAIL": "contact@shreebhumija.com"
+    "NUXT_CONTACT_TO_EMAIL": "contact@shreebhumija.com,shreebhumijafpc@gmail.com"
   }
 }
