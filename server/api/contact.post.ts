@@ -89,6 +89,17 @@ export default defineEventHandler(async (event) => {
 
   const subject = stripHeaderNewlines(`[B2B Quote Request] ${productInterest} — ${companyName}`)
   const safeReplyTo = stripHeaderNewlines(email)
+  const toEmails = String(config.contactToEmail)
+    .split(',')
+    .map((addr) => stripHeaderNewlines(addr))
+    .filter(Boolean)
+
+  if (toEmails.length === 0) {
+    throw createError({
+      statusCode: 503,
+      statusMessage: 'Recipient email is not configured.',
+    })
+  }
 
   const textBody = [
     'New B2B Quote Request — Shreebhumija',
@@ -136,7 +147,7 @@ export default defineEventHandler(async (event) => {
       },
       body: JSON.stringify({
         from: `Shreebhumija Website <${stripHeaderNewlines(config.contactFromEmail)}>`,
-        to: [stripHeaderNewlines(config.contactToEmail)],
+        to: toEmails,
         reply_to: safeReplyTo,
         subject,
         text: textBody,
